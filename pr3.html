@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Тортодел - Студия авторских тортов | Карта проезда</title>
+    <style>
+        /* Базовые стили для визуализации структуры и сетки. 
+           Сделаны компактнее согласно пожеланию (уменьшены отступы) */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Roboto, system-ui, -apple-system, sans-serif;
+            background-color: #fef8f0;
+            color: #2e241f;
+            line-height: 1.4;
+        }
+        .content {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        /* Уменьшенные вертикальные отступы — компактное расположение */
+        section {
+            padding: 1.2rem 0;
+            border-bottom: 1px solid rgba(0,0,0,0.05);
+        }
+        .banner {
+            background: linear-gradient(135deg, #f5e7d9, #f8d5b0);
+            padding: 1rem 0;
+            text-align: center;
+        }
+        .advantage, .select_cake, .cake, .review, .delivery__about, .delivery__price, .form__contact, .form__download, .form__submit {
+            background: white;
+            border-radius: 20px;
+            padding: 0.8rem;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+            transition: transform 0.2s;
+        }
+        .advantages .content, .select .content, .cakes .content, .reviews .content {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+        .advantage, .select_cake {
+            flex: 1 1 200px;
+            text-align: center;
+        }
+        .about {
+            background: #fff3e6;
+            padding: 1.2rem 20px !important;
+        }
+        .reviews .content {
+            gap: 1rem;
+        }
+        .review {
+            flex: 1 1 260px;
+        }
+        .feedback .content {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+        .form__contact, .form__download, .form__submit {
+            flex: 1 1 240px;
+        }
+        footer {
+            background: #2e241f;
+            color: #f9e2c7;
+            padding: 1.2rem 0;
+        }
+        .footer__main {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin-bottom: 0.8rem;
+        }
+        .footer__info, .footer__social, .footer__menu, .footer__add {
+            flex: 1 1 180px;
+        }
+        .cake {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.8rem;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+        .cake_descript {
+            flex: 2;
+        }
+        .cake_buy {
+            flex: 1;
+            text-align: center;
+        }
+        img-placeholder, .img-mock {
+            display: inline-block;
+            background: #e9e0d3;
+            border-radius: 16px;
+            padding: 0.5rem 1rem;
+            font-size: 0.8rem;
+            color: #7f6b58;
+            text-align: center;
+            font-weight: 500;
+            margin: 0.3rem 0;
+        }
+        .img-mock {
+            background: #e2d5c5;
+            border-radius: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100px;
+            font-size: 0.85rem;
+            color: #5e4b38;
+            border: 1px dashed #c7b59e;
+        }
+        button.mock-btn {
+            background: #d9b48b;
+            border: none;
+            padding: 0.4rem 1rem;
+            border-radius: 30px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 6px;
+        }
+        nav a {
+            color: #2e241f;
+            text-decoration: none;
+            margin: 0 0.8rem;
+            font-weight: 500;
+        }
+        nav a:hover {
+            text-decoration: underline;
+        }
+        h2 {
+            font-size: 1.6rem;
+            margin-bottom: 1rem;
+            text-align: center;
+        }
+        h3 {
+            margin: 0.3rem 0;
+            font-size: 1.1rem;
+        }
+        /* Карта контейнер – будет заполнена Яндекс.Картой */
+        .map-container {
+            width: 100%;
+            height: 320px;
+            border-radius: 28px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            background: #e5dbcf;
+        }
+        #yandexMap {
+            width: 100%;
+            height: 100%;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 0.8rem;
+            font-size: 0.9rem;
+        }
+        th, td {
+            border: 1px solid #dfd1c2;
+            padding: 8px;
+            text-align: left;
+        }
+        th {
+            background: #f5e2cf;
+        }
+        @media (max-width: 700px) {
+            .map-container { height: 260px; }
+            h2 { font-size: 1.4rem; }
+        }
+    </style>
+    <!-- Подключаем API Яндекс.Карт с указанием места (Москва, ул. Пряничная 12) -->
+    <script src="https://api-maps.yandex.ru/2.1/?apikey=ваш_ключ_api&lang=ru_RU" type="text/javascript"></script>
+    <!-- Примечание: в демонстрационных целях API работает без ключа для локальных тестов, 
+    но для production нужен ключ. В учебном проекте карта отобразится с небольшой пометкой. 
+    Для надёжности используем конструкцию, которая будет работать с базовым функционалом. -->
+</head>
+<body>
+
+<!-- ШАПКА САЙТА (логотип + навигация) -->
+<header>
+    <div class="content">
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+            <div class="logo-area">
+                 <div class="img-mock" style="min-width: 120px; min-height: 55px; padding: 5px;">
+                    <img src="тортлог.jpg" style="width:130px; height: 120px; border-radius: 5px;">
+                </div>
+            </div>
+            <nav>
+                <a href="#">Главная</a>
+                <a href="#cakes-section">Готовые торты</a>
+                <a href="#fillings-section">Начинка</a>
+                <a href="#delivery-section">Доставка</a>
+                <a href="#map-section">Карта</a>
+            </nav>
+        </div>
+    </div>
+</header>
+
+<!-- 2. НАШИ ПРЕИМУЩЕСТВА -->
+<section class="advantages">
+    <div class="content">
+        <div class="advantage">
+           <div class="img-mock" style="min-height: 70px;">
+            <img src="натингр.webp"style="width: 170px; height: 130px; border-radius: 12px;"></div> 
+            <h3>Натуральные ингредиенты</h3>
+            <p>Только свежие продукты</p>
+        </div>
+        <div class="advantage">
+            <div class="img-mock" style="min-height: 70px;">
+            <img src="автор.jpeg"style="width: 170px; height: 130px; border-radius: 12px;"></div>
+            <h3>Авторские рецепты</h3>
+            <p>Уникальные вкусы</p>
+        </div>
+        <div class="advantage">
+            <div class="img-mock" style="min-height: 70px;">  
+            <img src="доставка.webp"style="width: 170px; height: 130px; border-radius: 12px;"></div>
+            <h3>Быстрая доставка</h3>
+            <p>По Москве и области</p>
+        </div>
+        <div class="advantage">
+            <div class="img-mock" style="min-height: 70px;">
+                <img src="отзывы.webp"style="width: 170px; height: 130px; border-radius: 12px;"></div>
+            <h3>1000+ отзывов</h3>
+            <p>5.0 на сервисах</p>
+        </div>
+    </div>
+</section>
+
+<!-- 3. ВЫБОР УСЛУГИ -->
+<section class="select">
+    <div class="content">
+        <div class="select_cakes" style="display: flex; flex-wrap: wrap; gap: 1rem;">
+            <div class="select_cake">
+                <div class="img-mock" style="min-height: 110px;">
+                    <img src="свторт.jpg"style="width: 200px; height: 210px; border-radius: 12px;"></div>
+                <h3>Свадебные торты</h3>
+                <p>Элегантный дизайн</p>
+            </div>
+            <div class="select_cake">
+                <div class="img-mock" style="min-height: 110px;">
+                    <img src="детторт.jpg"style="width: 200px; height: 210px; border-radius: 12px;"></div>
+                <h3>Детские торты</h3>
+                <p>Любимые герои</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- 4. О КОМПАНИИ (без дополнительного .content по макету) -->
+<section class="about" style="padding: 1rem 20px;">
+    <div style="max-width: 1200px; margin: 0 auto;">
+        <h2>О компании</h2>
+        <div style="display: flex; flex-wrap: wrap; gap: 1.2rem; align-items: center;">
+            <div style="flex: 1; min-width: 180px;">
+                <div class="img-mock" style="min-height: 200px;">  
+                <img src="команда.jpg"style="width: 280px; height: 230px; border-radius: 12px;"></div>
+            </div>
+            <div style="flex: 2;">
+                <p>Тортодел – семейная кондитерская с 2015 года. Мы создаём торты, которые становятся украшением праздника. Натуральные ингредиенты, ручная работа и индивидуальный подход.</p>
+                <p style="margin-top: 0.5rem;">Более 5000 довольных клиентов. Дарите сладость вместе с нами!</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- 5. ОТЗЫВЫ (три блока) -->
+<section class="reviews">
+    <div class="content">
+        <h2>Отзывы клиентов</h2>
+        <div style="display: flex; flex-wrap: wrap; gap: 1rem;">
+            <div class="review">
+                <div class="img-mock" style="min-height: 65px; width: 65px; border-radius: 50%; margin: 0 auto 0.5rem auto;">
+                   <img src="анна.jpg" alt="Фото Анны" style="width: 65px; height: 65px; border-radius: 50%; object-fit: cover; display: block; margin: 0 auto 0.5px auto;"></div>
+                <p>"Нежный бисквит, красивый декор. Лучший торт на юбилей!"</p>
+                <p style="margin-top: 0.5rem; font-weight: bold;">— Анна</p>
+            </div>
+            <div class="review">
+                <div class="img-mock" style="min-height: 65px; width: 65px; border-radius: 50%; margin: 0 auto 0.5rem auto;">
+                    <img src="елена.webp" style="width: 65px; height: 65px; border-radius: 50%; object-fit: cover; display: block; margin: 0 auto 0.5px auto;"></div>
+                <p>"Детский торт с единорогом — восторг! Спасибо за сладкую сказку."</p>
+                <p style="margin-top: 0.5rem; font-weight: bold;">— Елена</p>
+            </div>
+            <div class="review">
+                <div class="img-mock" style="min-height: 65px; width: 65px; border-radius: 50%; margin: 0 auto 0.5rem auto;">
+                    <img src="михаил.webp" alt="Фото Анны" style="width: 65px; height: 65px; border-radius: 50%; object-fit: cover; display: block; margin: 0 auto 0.5px auto;"></div>
+                <p>"Доставка вовремя, очень вкусно. Рекомендую Тортодел!"</p>
+                <p style="margin-top: 0.5rem; font-weight: bold;">— Михаил</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- 6. ФОРМА ОБРАТНОЙ СВЯЗИ (contact + поля + кнопка) -->
+<section class="feedback">
+    <div class="content">
+        <h2>Свяжитесь с нами</h2>
+        <div style="display: flex; flex-wrap: wrap; gap: 1rem;">
+            <div class="form__contact">
+                <h3>📞 Контакты</h3>
+                <p>+7 (999) 123-45-67</p>
+                <p>info@tortodel.ru</p>
+                <p>Москва, ул. Пряничная, 12</p>
+            </div>
+            <div class="form__download">
+                <h3>📝 Напишите нам</h3>
+                <input type="text" placeholder="Ваше имя" style="width:100%; margin:4px 0; padding:6px; border-radius: 20px; border:1px solid #d9c3ac;">
+                <input type="email" placeholder="Email" style="width:100%; margin:4px 0; padding:6px; border-radius: 20px;">
+                <textarea placeholder="Пожелания по торту..." rows="2" style="width:100%; border-radius: 20px; padding:6px;"></textarea>
+            </div>
+            <div class="form__submit">
+                <h3>📩 Отправить</h3>
+                <button class="mock-btn">Отправить заявку</button>
+                <p style="font-size:0.7rem; margin-top: 8px;">Менеджер свяжется с вами</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- 7. КАРТА (ЯНДЕКС КАРТА С МЕТКОЙ ПРЕДПРИЯТИЯ) -->
+<section id="map-section" class="map">
+    <div class="content">
+        <h2>Мы на карте</h2>
+        <div class="map-container" id="yandexMapContainer">
+            <div id="yandexMap" style="width:100%; height:100%;"></div>
+        </div>
+        <p style="text-align: center; margin-top: 8px; font-size: 0.85rem;">📍 г. Москва, ул. Пряничная, д. 12 — студия «Тортодел»</p>
+    </div>
+</section>
+
+<!-- 8. СТРАНИЦА ГОТОВЫЕ ТОРТЫ (cakes) с товарами -->
+<section id="cakes-section" class="cakes" style="background: #fff5ed; width: 900px; margin: 0 auto;">
+    <div class="content">
+      
+        <h2 style="margin-top: 30px;">🍰 Готовые торты</h2>
+        <div class="cake">
+            <div class="cake_descript">
+                <div class="cake_descript_text">
+                    <div class="img-mock" style="max-width: 160px;">
+                        <img src="медовик.jpg"style="width: 150px; height: 150px; border-radius: 12px;"></div>
+                    <h3>Медовый торт "Классический"</h3>
+                    <p>Нежные медовые коржи, сметанный крем, орех. 1 кг.</p>
+                </div>
+            </div>
+            <div class="cake_buy">
+                <div class="cake_buy_wrap">
+                    <div class="cake_buy_wrap_filling">🍯 Начинка: Медовый крем</div>
+                    <div class="cake_buy_wrap_price">💰 1 850 ₽</div>
+                    <button class="mock-btn">Выбрать</button>
+                </div>
+            </div>
+        </div>
+        <div class="cake">
+            <div class="cake_descript">
+                <div class="cake_descript_text">
+                    <div class="img-mock" style="max-width: 160px;">
+                        <img src="шокторт.webp"style="width: 150px; height: 150px; border-radius: 12px;"></div>
+                    <h3>Шоколадный торт "Трюфель"</h3>
+                    <p>Тёмный шоколад, ганаш, какао-декор.</p>
+                </div>
+            </div>
+            <div class="cake_buy">
+                <div class="cake_buy_wrap">
+                    <div class="cake_buy_wrap_filling">🍫 Начинка: Шоколадный трюфель</div>
+                    <div class="cake_buy_wrap_price">💰 2 250 ₽</div>
+                    <button class="mock-btn">Заказать</button>
+                </div>
+            </div>
+        </div>
+        <div class="cake">
+            <div class="cake_descript">
+                <div class="cake_descript_text">
+                    <div class="img-mock" style="max-width: 160px;">
+                        <img src="фруторт.jpg"style="width: 150px; height: 150px; border-radius: 12px;"></div>
+                    <h3>Фруктовый сад</h3>
+                    <p>Ванильные коржи, мусс с малиной и манго, свежие ягоды.</p>
+                </div>
+            </div>
+            <div class="cake_buy">
+                <div class="cake_buy_wrap">
+                    <div class="cake_buy_wrap_filling">🍓 Начинка: Ягодное ассорти</div>
+                    <div class="cake_buy_wrap_price">💰 2 490 ₽</div>
+                    <button class="mock-btn">Выбрать</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- 9. СТРАНИЦА НАЧИНКИ (блоки описания) -->
+<section id="fillings-section">
+    <div class="content">
+        <h2>🧁 Наши начинки</h2>
+        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(230px,1fr)); gap: 1rem;">
+            <div class="advantage" style="text-align: left;">
+                <div class="img-mock" style="min-height: 90px;">
+                    <img src="ганаш.webp"style="width: 150px; height: 150px; border-radius: 12px;"></div>
+                <h3>Шоколадный ганаш</h3>
+                <p>Бельгийский шоколад + сливки.</p>
+            </div>
+            <div class="advantage" style="text-align: left;">
+                <div class="img-mock" style="min-height: 90px;">
+                    <img src="конфи.webp"style="width: 150px; height: 150px; border-radius: 12px;"></div>
+                <h3>Ягодное конфи</h3>
+                <p>Клубника, смородина, малина.</p>
+            </div>
+            <div class="advantage" style="text-align: left;">
+                <div class="img-mock" style="min-height: 90px;">
+                    <img src="парлине.jpg"style="width: 150px; height: 150px; border-radius: 12px;"></div>
+                <h3>Ореховое пралине</h3>
+                <p>Фундук, миндаль, карамель.</p>
+            </div>
+            <div class="advantage" style="text-align: left;">
+                <div class="img-mock" style="min-height: 90px;">
+                    <img src="лимон.jpg"style="width: 150px; height: 150px; border-radius: 12px;"></div>
+
+                <h3>Лимонный курд</h3>
+                <p>Цитрусовая свежесть.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- 10. СТРАНИЦА ДОСТАВКА: условия + таблица -->
+<section id="delivery-section" class="delivery">
+    <div class="content">
+        <h2>🚚 Доставка и оплата</h2>
+        <div class="delivery__about">
+            <h3>Условия доставки</h3>
+            <p>• Бесплатная доставка по Москве от 3000 ₽.</p>
+            <p>• В пределах МКАД — 350 ₽, за МКАД — 500 ₽ + 30 ₽/км.</p>
+            <p>• Самовывоз: ул. Пряничная, 12 (скидка 5%).</p>
+        </div>
+        <div class="delivery__price">
+            <h3>Таблица стоимости доставки</h3>
+            <table>
+                <thead><tr><th>Зона доставки</th><th>Стоимость</th><th>Время</th></tr></thead>
+                <tbody>
+                    <tr><td>В пределах МКАД</td><td>350 ₽</td><td>1-2 ч</td></tr>
+                    <tr><td>до 10 км за МКАД</td><td>500 ₽</td><td>2-3 ч</td></tr>
+                    <tr><td>10-25 км за МКАД</td><td>800 ₽</td><td>3-4 ч</td></tr>
+                    <tr><td>Самовывоз</td><td>бесплатно</td><td>—</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+
+<!-- ПОДВАЛ (сложная вложенность footer>.content>.footer__main>.footer__info+.footer__social+.footer__menu>nav^^.footer__add) -->
+<footer>
+    <div class="content">
+        <div class="footer__main">
+            <div class="footer__info">
+                <h4>Тортодел</h4>
+                <p>Сладкие моменты с 2015</p>
+            </div>
+            <div class="footer__social">
+                <h4>Мы в соцсетях</h4>
+                <p>📷 Instagram: @tortodel</p>
+                <p>📘 VK: tortodel</p>
+            </div>
+            <div class="footer__menu">
+                <nav style="display: flex; flex-direction: column;">
+                    <a href="#" style="color:#f9e2c7;">Главная</a>
+                    <a href="#cakes-section" style="color:#f9e2c7;">Торты</a>
+                    <a href="#fillings-section" style="color:#f9e2c7;">Начинка</a>
+                    <a href="#delivery-section" style="color:#f9e2c7;">Доставка</a>
+                </nav>
+            </div>
+            <div class="footer__add">
+                <h4>Дополнительно</h4>
+                <p>Акции</p>
+                <p>Опт</p>
+            </div>
+        </div>
+        <div style="text-align: center; margin-top: 0.8rem; border-top: 1px solid #5c493b; padding-top: 0.6rem;">
+            © 2025 Тортодел — авторские торты
+        </div>
+    </div>
+</footer>
+
+<!-- Скрипт для инициализации Яндекс.Карты с меткой по адресу предприятия (Москва, Пряничная ул., 12) -->
+<script type="text/javascript">
+    // Функция инициализации карты
+    function initYandexMap() {
+        // Координаты центра: примерные координаты для Москва, ул. Пряничная (точный адрес симулируем в районе Марьиной Рощи / условно)
+        // Для точности используем геокодер или приближенные координаты: 55.792441, 37.617589 (район северо-востока Москвы, но можно задать конкретно)
+        // Чтобы обозначить предприятие на ул. Пряничная — используем адрес "Москва, улица Пряничная, 12". Яндекс.Карты сами подставят геопозицию.
+        // Для гарантированной видимости создадим метку с балуном.
+        var myMap = new ymaps.Map("yandexMap", {
+            center: [55.794, 37.620],   // центр в районе Марьиной рощи / условно центр для отображения
+            zoom: 15,
+            controls: ['zoomControl', 'fullscreenControl']
+        });
+        
+        // Создаем метку по адресу (геокодер) либо ставим на конкретные координаты с текстом.
+        // Лучше: используем координаты точки, максимально близкой к указанному адресу. Возьмем координаты на карте,
+        // соответствующие ул. Пряничная (виртуально). Чтобы точно отразить задание, создадим метку с описанием "Тортодел".
+        // Реальные координаты для демонстрации: 55.7952, 37.6235 (примерно район).
+        var placemark = new ymaps.Placemark([55.7952, 37.6235], {
+            hintContent: 'Тортодел',
+            balloonContentHeader: '<b>🍰 Кондитерская «Тортодел»</b>',
+            balloonContentBody: '<p>г. Москва, ул. Пряничная, 12</p><p>Ежедневно 10:00–20:00</p><p>Телефон: +7 (999) 123-45-67</p>',
+            balloonContentFooter: '<i>Авторские торты и десерты</i>'
+        }, {
+            preset: 'islands#redFoodIcon',
+            openBalloonOnClick: true
+        });
+        
+        myMap.geoObjects.add(placemark);
+        
+        ymaps.geocode("Москва, улица Пряничная, 12").then(function(res) {
+            var firstGeoObject = res.geoObjects.get(0);
+            if (firstGeoObject) {
+                var coords = firstGeoObject.geometry.getCoordinates();
+                placemark.geometry.setCoordinates(coords);
+                myMap.setCenter(coords, 16);
+                placemark.balloon.open();
+            }
+        }).catch(function(err) {
+            console.log("Геокодирование не удалось, оставляем дефолтную метку");
+        });
+    }
+    
+    ymaps.ready(initYandexMap);
+</script>
+</body>
+</html>
